@@ -1,3 +1,10 @@
+-- 用户表
+CREATE TABLE IF NOT EXISTS user (
+    username VARCHAR(255) NOT NULL PRIMARY KEY,
+    password VARCHAR(255) DEFAULT NULL,
+    email VARCHAR(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 文章表
 CREATE TABLE IF NOT EXISTS article (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -12,6 +19,13 @@ CREATE TABLE IF NOT EXISTS article (
     INDEX idx_author (author),
     INDEX idx_category_id (category_id),
     CONSTRAINT fk_article_user FOREIGN KEY (author) REFERENCES user(username) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 分类表
+CREATE TABLE IF NOT EXISTS category (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 标签表
@@ -29,4 +43,17 @@ CREATE TABLE IF NOT EXISTS article_tag (
     INDEX idx_tag_id (tag_id),
     CONSTRAINT fk_article_tag_article FOREIGN KEY (article_id) REFERENCES article(id) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_article_tag_tag FOREIGN KEY (tag_id) REFERENCES tag(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 评论表
+CREATE TABLE IF NOT EXISTS comment (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    article_id BIGINT NOT NULL,
+    username VARCHAR(50) NOT NULL,
+    content TEXT NOT NULL,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_article_id (article_id),
+    INDEX fk_comment_user (username),
+    CONSTRAINT fk_comment_article FOREIGN KEY (article_id) REFERENCES article(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_comment_user FOREIGN KEY (username) REFERENCES user(username) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
