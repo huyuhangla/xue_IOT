@@ -46,4 +46,9 @@ public class ArticleServiceImpl implements ArticleService {
             }
         }
     }
+
+    @Override
+    public Article getArticleById(Long id) {
+        return articleMapper.findById(id);
+    }
 }

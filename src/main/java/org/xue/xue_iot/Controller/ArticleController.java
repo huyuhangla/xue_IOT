@@ -4,18 +4,19 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.xue.xue_iot.Service.ArticleService;
+import org.xue.xue_iot.pojo.Article;
 import org.xue.xue_iot.pojo.ArticleRequest;
 import org.xue.xue_iot.pojo.Result;
 import org.xue.xue_iot.utils.JWTutil;
 
 @RestController
-@RequestMapping("/api/v1/articles")
+@RequestMapping("/api/articles")
 public class ArticleController {
 
     @Autowired
     private ArticleService articleService;
 
-    @PostMapping
+    @PostMapping("/create")
     public Result createArticle(@RequestBody ArticleRequest request, HttpServletRequest httpRequest) {
         String token = httpRequest.getHeader("Authorization");
         String username = JWTutil.parseToken(token).get("username").toString();
@@ -30,4 +31,20 @@ public class ArticleController {
         articleService.createArticle(request, username);
         return Result.success();
     }
+//3. **查询单篇文章（详情）**
+//
+//            * 根据文章ID查询完整内容
+//   * 需同时返回：文章信息、作者信息、分类信息、标签列表、该文章下的所有评论
+    @RequestMapping("/get")
+    public Result getArticleById(Long id) {
+        Article article = articleService.getArticleById(id);
+        if(article == null){
+            return Result.fail("文章不存在");
+        }
+        else{
+            return Result.success(article);
+        }
+    }
+
+
 }
