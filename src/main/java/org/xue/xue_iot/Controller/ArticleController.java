@@ -4,10 +4,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.xue.xue_iot.Service.ArticleService;
-import org.xue.xue_iot.pojo.Article;
-import org.xue.xue_iot.pojo.ArticleRequest;
-import org.xue.xue_iot.pojo.Result;
+import org.xue.xue_iot.Service.CommentService;
+import org.xue.xue_iot.Service.TagService;
+import org.xue.xue_iot.pojo.*;
 import org.xue.xue_iot.utils.JWTutil;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/articles")
@@ -15,6 +17,12 @@ public class ArticleController {
 
     @Autowired
     private ArticleService articleService;
+
+    @Autowired
+    TagService tagService;
+
+    @Autowired
+    CommentService commentService;
 
     @PostMapping("/create")
     public Result createArticle(@RequestBody ArticleRequest request, HttpServletRequest httpRequest) {
@@ -42,6 +50,10 @@ public class ArticleController {
             return Result.fail("文章不存在");
         }
         else{
+            List<String> tag = tagService.findByArticleId(id);
+            List<Comment> comment = commentService.findByArticleId(id);
+            article.setTags(tag);
+            article.setComments(comment);
             return Result.success(article);
         }
     }
