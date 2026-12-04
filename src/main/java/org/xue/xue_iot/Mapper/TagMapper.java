@@ -17,6 +17,12 @@ public interface TagMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     public void insert(Tag tag);
 
-    @Select("select tag.id, tag.name, count(article_tag.tag_id) as `count` from tag left join article_tag on tag.id = article_tag.tag_id group by tag.id,tag.name")
+    @Select("select tag.id, tag.name, count(article_tag.tag_id) " +
+            "as `count` from tag left join article_tag on tag.id = article_tag.tag_id " +
+            "group by tag.id,tag.name")
     public List<Tag> getAllTags();
+
+    @Select("select t.name from tag t " +
+            "join article_tag at on at.tag_id = t.id where at.article_id = #{articleId}")
+    public List<String> findByArticleId(Long article_id);
 }

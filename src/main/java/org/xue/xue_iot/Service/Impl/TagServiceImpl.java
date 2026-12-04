@@ -16,4 +16,9 @@ public class TagServiceImpl implements TagService {
     public List<Tag> getAllTags() {
         return tagMapper.getAllTags();
     }
+
+    @Override
+    public List<String> findByArticleId(Long id) {
+        return tagMapper.findByArticleId(id);
+    }
 }
