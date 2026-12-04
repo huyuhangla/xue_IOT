@@ -21,7 +21,6 @@ public class TagController {
     private TagService tagService;
     @GetMapping("/getall")
     public Result getAllTags() {
-
         List<Tag> tag = tagService.getAllTags();
         if (tag == null) {
             return Result.fail("目前没有一个标签");

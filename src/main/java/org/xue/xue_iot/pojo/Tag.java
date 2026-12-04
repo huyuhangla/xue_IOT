@@ -3,9 +3,23 @@ package org.xue.xue_iot.pojo;
 public class Tag {
     private Long id;
     private String name;
-
+    private Long count;
     public Tag() {
 
+    }
+
+    public Tag(Long id, String name, Long count) {
+        this.id = id;
+        this.name = name;
+        this.count = count;
+    }
+
+    public Long getCount() {
+        return count;
+    }
+
+    public void setCount(Long count) {
+        this.count = count;
     }
 
     public Long getId() {
