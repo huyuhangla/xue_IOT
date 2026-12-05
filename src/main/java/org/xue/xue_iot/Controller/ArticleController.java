@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.xue.xue_iot.Service.ArticleService;
+import org.xue.xue_iot.Service.CategoryService;
 import org.xue.xue_iot.Service.CommentService;
 import org.xue.xue_iot.Service.TagService;
 import org.xue.xue_iot.pojo.*;
@@ -23,6 +24,9 @@ public class ArticleController {
 
     @Autowired
     CommentService commentService;
+
+    @Autowired
+    CategoryService categoryService;
 
     @PostMapping("/create")
     public Result createArticle(@RequestBody ArticleRequest request, HttpServletRequest httpRequest) {
@@ -52,11 +56,20 @@ public class ArticleController {
         else{
             List<String> tag = tagService.findByArticleId(id);
             List<Comment> comment = commentService.findByArticleId(id);
+            List<String> category = categoryService.getAllCategoriesById(id);
             article.setTags(tag);
             article.setComments(comment);
+            article.setCategories(category);
             return Result.success(article);
         }
     }
-
+    @PostMapping("/update")
+    public Result updateArticle(@RequestBody ArticleRequest request,@RequestParam Long id) {
+        if (articleService.getArticleById(id) == null) {
+            return Result.fail("文章不存在");
+        } else {
+            return articleService.updateArticle(request, id);
+        }
+    }
 
 }

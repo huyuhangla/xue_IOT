@@ -1,16 +1,16 @@
 package org.xue.xue_iot.Mapper;
 
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 import org.xue.xue_iot.pojo.Article;
+import org.xue.xue_iot.pojo.ArticleRequest;
 
 @Mapper
 public interface ArticleMapper {
-    @Insert("insert into article(title, content, cover_url, author, category_id) values(#{title}, #{content}, #{coverUrl}, #{author}, #{categoryId})")
+    @Insert("insert into article(title, content, cover_url, author) values(#{title}, #{content}, #{coverUrl}, #{author})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     public void insert(Article article);
     @Select("select * from article where id = #{id}")
     public Article findById(Long id);
+    @Update("update article set title = #{request.title}, content = #{request.content}, cover_url = #{request.coverUrl} where id = #{id}")
+    public void update(@Param("request") ArticleRequest request, @Param("id") Long id);
 }
