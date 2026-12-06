@@ -1,13 +1,14 @@
 package org.xue.xue_iot.Controller;
 
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.xue.xue_iot.Exception.BusinessException;
 import org.xue.xue_iot.Service.UserService;
+import org.xue.xue_iot.pojo.ErrorCode;
 import org.xue.xue_iot.pojo.Result;
 import org.xue.xue_iot.pojo.User;
 import org.xue.xue_iot.utils.JWTutil;
@@ -29,22 +30,18 @@ public class UserController {
     public Result register(String username,String password,String email) {
      /*字段：用户名（唯一）、密码（需加密）、邮箱
      要求：用户名不能为空且唯一，密码长度 ≥ 6 位*/
-        User u = new User();
-        u = findByUsername(username);
-        if(u == null){
-            if(password.length() < 6){
-                return Result.fail("密码长度不能小于6位");
-            }
-            password = MD5Util.md5(password);
-            userService.register(username,password,email);
-            return Result.success();
+        User u = findByUsername(username);
+        if(u != null){
+            throw new BusinessException(ErrorCode.PARAM_INVALID, "用户名已存在");
         }
-        else{
-            return Result.fail("用户名已存在");
+        if(password == null || password.length() < 6 || password.length() > 16){
+            throw new BusinessException(ErrorCode.PARAM_INVALID, "密码长度不能小于6位也不能大于16位");
         }
+        userService.register(username,MD5Util.md5(password), email);
+        return Result.success();
     }
 
-    @PostMapping("/user/login")
+    @PostMapping("/login")
     public Result login(String username, String password) {
         User u = findByUsername(username);//判断用户是否存在
         if(u != null) {
@@ -57,10 +54,10 @@ public class UserController {
                 return Result.success(token);
             }
         }
-        return Result.fail("用户名或密码错误");
+        throw new BusinessException(ErrorCode.UNAUTHORIZED, "用户名或密码错误");
     }
 
-    @GetMapping("/user/getall")
+    @GetMapping("/getall")
     public Result getAllInformation(HttpServletRequest request){
         String token = request.getHeader("Authorization");
         User u = findByUsername(JWTutil.parseToken(token).get("username").toString());
