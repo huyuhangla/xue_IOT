@@ -3,6 +3,7 @@ package org.xue.xue_iot.Controller;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.xue.xue_iot.Exception.BusinessException;
 import org.xue.xue_iot.Service.ArticleService;
 import org.xue.xue_iot.Service.CategoryService;
 import org.xue.xue_iot.Service.CommentService;
@@ -32,16 +33,7 @@ public class ArticleController {
     public Result createArticle(@RequestBody ArticleRequest request, HttpServletRequest httpRequest) {
         String token = httpRequest.getHeader("Authorization");
         String username = JWTutil.parseToken(token).get("username").toString();
-
-        if (request.getTitle() == null || request.getTitle().trim().isEmpty()) {
-            return Result.fail("标题不能为空");
-        }
-        if (request.getContent() == null || request.getContent().trim().isEmpty()) {
-            return Result.fail("正文内容不能为空");
-        }
-
-        articleService.createArticle(request, username);
-        return Result.success();
+        return articleService.createArticle(request, username);
     }
 //3. **查询单篇文章（详情）**
 //
@@ -51,9 +43,8 @@ public class ArticleController {
     public Result getArticleById(@PathVariable Long articleId) {
         Article article = articleService.getArticleById(articleId);
         if(article == null){
-            return Result.fail("文章不存在");
+            throw new BusinessException(ErrorCode.NOT_FOUND,"文章不存在");
         }
-        else{
             List<String> tag = tagService.findByArticleId(articleId);
             List<Comment> comment = commentService.findByArticleId(articleId);
             List<String> category = categoryService.getAllCategoriesById(articleId);
@@ -61,15 +52,9 @@ public class ArticleController {
             article.setComments(comment);
             article.setCategories(category);
             return Result.success(article);
-        }
     }
     @PostMapping("/update/{articleId}")
     public Result updateArticle(@RequestBody ArticleRequest request,@PathVariable Long articleId) {
-        if (articleService.getArticleById(articleId) == null) {
-            return Result.fail("文章不存在");
-        } else {
-            return articleService.updateArticle(request, articleId);
-        }
+        return articleService.updateArticle(request, articleId);
     }
-
 }
