@@ -17,14 +17,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestController
+@RequestMapping("/api/v1/user")
 public class UserController {
     @Autowired
     private UserService userService;
-    @RequestMapping("/user/findByUsername")
+    @GetMapping("/findByUsername")
     public User findByUsername(String username) {
         return userService.findByUsername(username);
     }
-    @RequestMapping("/user/register")
+    @PostMapping("/register")
     public Result register(String username,String password,String email) {
      /*字段：用户名（唯一）、密码（需加密）、邮箱
      要求：用户名不能为空且唯一，密码长度 ≥ 6 位*/

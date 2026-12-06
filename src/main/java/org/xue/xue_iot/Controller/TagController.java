@@ -14,7 +14,7 @@ import java.util.List;
 
         * 返回系统中所有标签及其被引用的次数*/
 @RestController
-@RequestMapping("/tag")
+@RequestMapping("/api/v1/tag")
 
 public class TagController {
     @Autowired

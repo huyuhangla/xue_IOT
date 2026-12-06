@@ -13,7 +13,7 @@ import org.xue.xue_iot.utils.JWTutil;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/articles")
+@RequestMapping("/api/v1/articles")
 public class ArticleController {
 
     @Autowired
