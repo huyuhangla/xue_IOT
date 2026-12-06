@@ -10,6 +10,7 @@ import org.xue.xue_iot.Service.CommentService;
 import org.xue.xue_iot.Service.TagService;
 import org.xue.xue_iot.pojo.*;
 import org.xue.xue_iot.utils.JWTutil;
+import org.xue.xue_iot.utils.PermissionUtil;
 
 import java.util.List;
 
@@ -55,7 +56,8 @@ public class ArticleController {
     }
     @PostMapping("/update/{articleId}")
     public Result updateArticle(@RequestBody ArticleRequest request,@PathVariable Long articleId) {
-        return articleService.updateArticle(request, articleId);
+            PermissionUtil.isAuthor(articleId);
+            return articleService.updateArticle(request, articleId);
     }
 
     @GetMapping("/findArticleByPage")

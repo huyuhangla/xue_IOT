@@ -26,4 +26,6 @@ public interface ArticleMapper {
                                                 @Param("tag") String tag,
                                                       @Param("sort") String sort
                                                 );
+    @Select("select author from article where id = #{id}")
+    public String selectAuthorById(@Param("id") Long id);
 }
