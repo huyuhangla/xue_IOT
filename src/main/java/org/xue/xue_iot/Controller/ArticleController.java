@@ -47,28 +47,28 @@ public class ArticleController {
 //
 //            * 根据文章ID查询完整内容
 //   * 需同时返回：文章信息、作者信息、分类信息、标签列表、该文章下的所有评论
-    @RequestMapping("/get")
-    public Result getArticleById(Long id) {
-        Article article = articleService.getArticleById(id);
+    @RequestMapping("/get/{articleId}")
+    public Result getArticleById(@PathVariable Long articleId) {
+        Article article = articleService.getArticleById(articleId);
         if(article == null){
             return Result.fail("文章不存在");
         }
         else{
-            List<String> tag = tagService.findByArticleId(id);
-            List<Comment> comment = commentService.findByArticleId(id);
-            List<String> category = categoryService.getAllCategoriesById(id);
+            List<String> tag = tagService.findByArticleId(articleId);
+            List<Comment> comment = commentService.findByArticleId(articleId);
+            List<String> category = categoryService.getAllCategoriesById(articleId);
             article.setTags(tag);
             article.setComments(comment);
             article.setCategories(category);
             return Result.success(article);
         }
     }
-    @PostMapping("/update")
-    public Result updateArticle(@RequestBody ArticleRequest request,@RequestParam Long id) {
-        if (articleService.getArticleById(id) == null) {
+    @PostMapping("/update/{articleId}")
+    public Result updateArticle(@RequestBody ArticleRequest request,@PathVariable Long articleId) {
+        if (articleService.getArticleById(articleId) == null) {
             return Result.fail("文章不存在");
         } else {
-            return articleService.updateArticle(request, id);
+            return articleService.updateArticle(request, articleId);
         }
     }
 
