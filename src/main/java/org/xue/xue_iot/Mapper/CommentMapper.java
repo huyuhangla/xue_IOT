@@ -12,4 +12,6 @@ public interface CommentMapper {
     @Insert("insert into Comment (username, content, article_id) values (#{comment.username}, #{comment.content}, #{comment.articleId})")
     @Options(useGeneratedKeys = true, keyProperty = "comment.id")
     public void createComment(@Param("comment") Comment comment);
+    @Select("select * from Comment where id = #{id}")
+    public Comment findById(Long id);
 }
