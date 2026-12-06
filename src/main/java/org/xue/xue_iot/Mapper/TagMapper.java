@@ -19,7 +19,7 @@ public interface TagMapper {
 
     @Select("select tag.id, tag.name, count(article_tag.tag_id) " +
             "as `count` from tag left join article_tag on tag.id = article_tag.tag_id " +
-            "group by tag.id,tag.name")
+            "group by tag.id,tag.name order by tag.id")
     public List<Tag> getAllTags();
 
     @Select("select t.name from tag t " +
