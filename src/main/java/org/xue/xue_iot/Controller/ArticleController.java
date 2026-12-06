@@ -57,4 +57,14 @@ public class ArticleController {
     public Result updateArticle(@RequestBody ArticleRequest request,@PathVariable Long articleId) {
         return articleService.updateArticle(request, articleId);
     }
+
+    @GetMapping("/findArticleByPage")
+    public Result findArticleByPage(@RequestParam(defaultValue = "10") int size,
+                                    @RequestParam(defaultValue = "1") int page,
+                                    @RequestParam(required = false) String category,
+                                    @RequestParam(required = false) String tag,
+                                    @RequestParam(defaultValue = "desc") String sort
+    ) {
+        return articleService.findArticleByPage(size,page,category,tag,sort);
+    }
 }

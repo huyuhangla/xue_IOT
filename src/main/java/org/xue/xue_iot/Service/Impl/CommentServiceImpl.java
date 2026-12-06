@@ -40,7 +40,7 @@ public class CommentServiceImpl implements CommentService {
         comment.setContent(commentText);
         comment.setArticleId(articleId);
         commentMapper.createComment(comment);
-        articleMapper.updatecommentcount(articleId);
+        articleMapper.upDateCommentCount(articleId);
         Long commentId = comment.getId();
         Comment saved = commentMapper.findById(commentId);
         return Result.success(saved);
