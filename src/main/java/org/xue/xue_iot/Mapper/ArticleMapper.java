@@ -13,4 +13,6 @@ public interface ArticleMapper {
     public Article findById(Long id);
     @Update("update article set title = #{request.title}, content = #{request.content}, cover_url = #{request.coverUrl} where id = #{id}")
     public void update(@Param("request") ArticleRequest request, @Param("id") Long id);
+    @Update("update article set comment_count = comment_count + 1 where id = #{articleId}")
+    public void updatecommentcount(@Param("articleId") Long articleId);
 }
