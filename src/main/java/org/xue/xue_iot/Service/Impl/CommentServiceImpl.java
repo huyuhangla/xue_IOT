@@ -45,4 +45,19 @@ public class CommentServiceImpl implements CommentService {
         Comment saved = commentMapper.findById(commentId);
         return Result.success(saved);
     }
+    @Override
+    public Long findArticleIdByCommentId(Long commentId) {
+        return commentMapper.findArticleIdByCommentId(commentId);
+    }
+    @Override
+    @Transactional
+    public Result deleteById(Long commentId) {
+        Long articleId = commentMapper.findArticleIdByCommentId(commentId);
+        if(articleId == null){
+            throw new BusinessException(ErrorCode.NOT_FOUND, "文章不存在");
+        }
+        commentMapper.deleteById(commentId);
+        articleMapper.decreaseCommencecount(articleId);
+        return Result.success("删除操作成功");
+    }
 }

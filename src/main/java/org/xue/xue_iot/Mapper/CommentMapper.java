@@ -14,4 +14,10 @@ public interface CommentMapper {
     public void createComment(@Param("comment") Comment comment);
     @Select("select * from Comment where id = #{id}")
     public Comment findById(Long id);
+    @Select("select a.id from Comment c left join Article a on a.id = c.id where c.id = #{commentId}")
+    public Long findArticleIdByCommentId(Long commentId);
+    @Select("select username from Comment where id = #{commentId}")
+    public String selectOwnerById(Long commentId);
+    @Delete("delete from Comment where id = #{id}")
+    public void deleteById(Long id);
 }
