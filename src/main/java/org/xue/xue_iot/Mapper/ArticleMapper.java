@@ -28,4 +28,8 @@ public interface ArticleMapper {
                                                 );
     @Select("select author from article where id = #{id}")
     public String selectAuthorById(@Param("id") Long id);
+    @Delete("delete from article where id = #{id}")
+    public void deleteById(@Param("id") Long id);
+    @Update("update article set comment_count = comment_count - 1 where id = #{articleId}")
+    public void decreaseCommencecount(@Param("articleId") Long articleId);
 }

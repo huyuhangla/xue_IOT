@@ -1,18 +1,18 @@
 package org.xue.xue_iot.Controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.xue.xue_iot.Exception.BusinessException;
-import org.xue.xue_iot.Service.ArticleService;
-import org.xue.xue_iot.Service.CategoryService;
-import org.xue.xue_iot.Service.CommentService;
-import org.xue.xue_iot.Service.TagService;
+import org.xue.xue_iot.Service.*;
 import org.xue.xue_iot.pojo.*;
 import org.xue.xue_iot.utils.JWTutil;
 import org.xue.xue_iot.utils.PermissionUtil;
 
 import java.util.List;
+import java.util.Map;
+
 
 @RestController
 @RequestMapping("/api/v1/articles")
@@ -30,10 +30,13 @@ public class ArticleController {
     @Autowired
     CategoryService categoryService;
 
+    @Autowired
+    UserService userService;
+
     @PostMapping("/create")
-    public Result createArticle(@RequestBody ArticleRequest request, HttpServletRequest httpRequest) {
+    public Result createArticle(@Valid@RequestBody ArticleRequest request, HttpServletRequest httpRequest) {
         String token = httpRequest.getHeader("Authorization");
-        String username = JWTutil.parseToken(token).get("username").toString();
+        String username = JWTutil.parseTokenFromHeader(token).get("username").toString();
         return articleService.createArticle(request, username);
     }
 //3. **查询单篇文章（详情）**
@@ -52,10 +55,15 @@ public class ArticleController {
             article.setTags(tag);
             article.setComments(comment);
             article.setCategories(category);
-            return Result.success(article);
+            User u = userService.findByUsername(article.getAuthor());
+            if(u == null){
+                throw new BusinessException(ErrorCode.NOT_FOUND,"用户不存在");
+            }
+            u.setPassword("********");
+            return Result.success(Map.of("article", article, "author", u));
     }
     @PostMapping("/update/{articleId}")
-    public Result updateArticle(@RequestBody ArticleRequest request,@PathVariable Long articleId) {
+    public Result updateArticle(@Valid @RequestBody ArticleRequest request, @PathVariable Long articleId) {
             PermissionUtil.isAuthor(articleId);
             return articleService.updateArticle(request, articleId);
     }
@@ -65,8 +73,13 @@ public class ArticleController {
                                     @RequestParam(defaultValue = "1") int page,
                                     @RequestParam(required = false) String category,
                                     @RequestParam(required = false) String tag,
-                                    @RequestParam(defaultValue = "desc") String sort
+                                    @RequestParam(defaultValue = "DESC") String sort
     ) {
         return articleService.findArticleByPage(size,page,category,tag,sort);
+    }
+    @DeleteMapping("/deleteById/{articleId}")
+    public Result deleteById(@PathVariable Long articleId) {
+        PermissionUtil.isAuthor(articleId);
+        return articleService.deleteById(articleId);
     }
 }

@@ -7,6 +7,7 @@ import org.xue.xue_iot.Exception.BusinessException;
 import org.xue.xue_iot.Mapper.*;
 import org.xue.xue_iot.Service.ArticleService;
 import org.xue.xue_iot.pojo.*;
+import org.xue.xue_iot.utils.PermissionUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,21 +29,9 @@ public class ArticleServiceImpl implements ArticleService {
     private CommentMapper commentMapper;
     @Override
     @Transactional
-    public Result createArticle(ArticleRequest request, String username) {
+    public Result<Article> createArticle(ArticleRequest request, String username) {
         List<String> tagNames = request.getTags();
-        if(tagNames == null || tagNames.isEmpty()){
-            throw new BusinessException(ErrorCode.PARAM_INVALID, "标签内容不能为空");
-        }
         List<String> categoryNames = request.getCategories();
-        if(categoryNames == null || categoryNames.isEmpty()){
-            throw new BusinessException(ErrorCode.PARAM_INVALID, "分类内容不能为空");
-        }
-        if (request.getTitle() == null || request.getTitle().trim().isEmpty()) {
-            throw new BusinessException(ErrorCode.PARAM_INVALID, "标题不能为空");
-        }
-        if (request.getContent() == null || request.getContent().trim().isEmpty()) {
-            throw new BusinessException(ErrorCode.PARAM_INVALID, "正文内容不能为空");
-        }
         Article article = new Article();
         article.setTitle(request.getTitle());
         article.setContent(request.getContent());
@@ -63,6 +52,7 @@ public class ArticleServiceImpl implements ArticleService {
             if(category == null){
                 category = new Category();
                 category.setName(categoryName);
+                category.setCreator(username);
                 categoryMapper.insertCategory(category);
             }
             articleCategoryMapper.insert(article.getId(), category.getId());
@@ -77,21 +67,10 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     @Transactional
-    public Result updateArticle(ArticleRequest request,Long id) {
+    public Result<Article> updateArticle(ArticleRequest request,Long id) {
+        String currentUsername = PermissionUtil.getCurrentUsername();
         if(articleMapper.findById(id) == null){
             throw new BusinessException(ErrorCode.NOT_FOUND, "文章不存在");
-        }
-        if(request.getTags() == null){
-            throw new BusinessException(ErrorCode.PARAM_INVALID, "标签内容不能为空");
-        }
-        if(request.getTitle() == null){
-            throw new BusinessException(ErrorCode.PARAM_INVALID, "标题内容不能为空");
-        }
-        if(request.getContent() == null){
-            throw new BusinessException(ErrorCode.PARAM_INVALID, "正文内容不能为空");
-        }
-        if(request.getCategories() == null){
-            throw new BusinessException(ErrorCode.PARAM_INVALID, "分类内容不能为空");
         }
         articleMapper.update(request,id);
         articleTagMapper.deleteByArticleId(id);
@@ -110,6 +89,7 @@ public class ArticleServiceImpl implements ArticleService {
             if(category == null){
                 category = new Category();
                 category.setName(newCategory);
+                category.setCreator(currentUsername);
                 categoryMapper.insertCategory(category);
             }
             articleCategoryMapper.insert(id, category.getId());
@@ -123,7 +103,7 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     @Override
-    public Result findArticleByPage(int size, int page, String category, String tag,String sort) {
+    public Result<Map<String, Object>> findArticleByPage(int size, int page, String category, String tag,String sort) {
         /* 支持按**分类**筛选、按**标签**筛选
                 * 支持按**发布时间**排序（升序/降序）
    * 返回字段需包含：文章ID、标题、作者名、分类名、标签列表、创建时间、评论数
@@ -146,7 +126,7 @@ public class ArticleServiceImpl implements ArticleService {
             rows = articleMapper.findArticleByPage(offset,size,page,category,tag,sort);
             for(Map<String,Object> row : rows){
                 String tagStr =(String) row.get("tags");
-                String categoryStr =(String) row.get("category");
+                String categoryStr =(String) row.get("categories");
                 if(tagStr == null){
                     row.put("tags",List.of());
                 }
@@ -154,10 +134,10 @@ public class ArticleServiceImpl implements ArticleService {
                     row.put("tags",List.of(tagStr.split(",")));
                 }
                 if(categoryStr == null){
-                    row.put("category",List.of());
+                    row.put("categories",List.of());
                 }
                 else{
-                    row.put("category",List.of(categoryStr.split(",")));
+                    row.put("categories",List.of(categoryStr.split(",")));
                 }
                 Long articleId = (Long) row.get("id");
                 List<Comment> comments = commentMapper.findByArticleId(articleId);
@@ -165,5 +145,13 @@ public class ArticleServiceImpl implements ArticleService {
             }
         }
         return Result.success(Map.of("total",total,"page",page,"size",size,"pages",(total+size-1)/size,"data",rows));
+    }
+    @Override
+    public Result<String> deleteById(Long id) {
+        if(articleMapper.findById(id) == null){
+            throw new BusinessException(ErrorCode.NOT_FOUND, "文章不存在");
+        }
+        articleMapper.deleteById(id);
+        return Result.success("文章已删除");
     }
 }
