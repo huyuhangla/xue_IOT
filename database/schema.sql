@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS article (
 -- 分类表
 CREATE TABLE IF NOT EXISTS category (
                                         id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                                        name VARCHAR(50) NOT NULL UNIQUE,
+                                        name VARCHAR(255) NOT NULL UNIQUE,
                                         creator VARCHAR(255) DEFAULT NULL,
                                         create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
                                         INDEX idx_category_creator (creator),
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS category (
 -- 标签表
 CREATE TABLE IF NOT EXISTS tag (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(50) NOT NULL UNIQUE,
+    name VARCHAR(255) NOT NULL UNIQUE,
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS article_tag (
 CREATE TABLE IF NOT EXISTS comment (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     article_id BIGINT NOT NULL,
-    username VARCHAR(50) NOT NULL,
+    username VARCHAR(255) NOT NULL,
     content TEXT NOT NULL,
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_article_id (article_id),
@@ -61,10 +61,10 @@ CREATE TABLE IF NOT EXISTS comment (
 
 -- 文章-分类关联表（多对多）
 CREATE TABLE IF NOT EXISTS article_category (
-                                                article_id BIGINT NOT NULL,
-                                                category_id BIGINT NOT NULL,
-                                                PRIMARY KEY (article_id, category_id),
-                                                INDEX idx_category_id (category_id),
-                                                CONSTRAINT fk_article_category_article FOREIGN KEY (article_id) REFERENCES article(id) ON DELETE CASCADE ON UPDATE CASCADE,
-                                                CONSTRAINT fk_article_category_category FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE CASCADE ON UPDATE CASCADE
+                article_id BIGINT NOT NULL,
+                category_id BIGINT NOT NULL,
+                PRIMARY KEY (article_id, category_id),
+                INDEX idx_category_id (category_id),
+                CONSTRAINT fk_article_category_article FOREIGN KEY (article_id) REFERENCES article(id) ON DELETE CASCADE ON UPDATE CASCADE,
+                CONSTRAINT fk_article_category_category FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
