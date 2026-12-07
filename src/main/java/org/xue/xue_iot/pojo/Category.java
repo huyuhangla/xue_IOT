@@ -12,4 +12,5 @@ public class Category {
     private Long id;
     private String name;
     private LocalDateTime createTime;
+    private String creator;
 }

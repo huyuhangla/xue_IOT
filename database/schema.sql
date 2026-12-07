@@ -21,9 +21,12 @@ CREATE TABLE IF NOT EXISTS article (
 
 -- 分类表
 CREATE TABLE IF NOT EXISTS category (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(50) NOT NULL UNIQUE,
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+                                        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                        name VARCHAR(50) NOT NULL UNIQUE,
+                                        creator VARCHAR(255) DEFAULT NULL,
+                                        create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+                                        INDEX idx_category_creator (creator),
+                                        CONSTRAINT fk_category_creator FOREIGN KEY (creator) REFERENCES user(username) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 标签表
