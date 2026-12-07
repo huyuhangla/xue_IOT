@@ -21,15 +21,8 @@ public class Logininterceptor implements HandlerInterceptor {
         if (token == null || token.trim().isEmpty()) {
             throw new BusinessException(ErrorCode.UNAUTHORIZED, "缺少 Authorization 请求头");
         }
-        String rawToken;
-        if (token.startsWith("Bearer ")) {
-            rawToken = token.substring(7);
-        } else {
-            rawToken = token;
-        }
-
         try {
-            if (JWTutil.parseToken(rawToken).get("username") == null) {
+            if (JWTutil.parseTokenFromHeader(token).get("username") == null) {
                 throw new BusinessException(ErrorCode.UNAUTHORIZED, "Token 无效");
             }
             return true;

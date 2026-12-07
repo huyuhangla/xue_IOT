@@ -21,7 +21,19 @@ public class JWTutil {
                 .withExpiresAt(new Date(System.currentTimeMillis()+7*24*60*60*1000))  //过期时间为7天
                 .sign(Algorithm.HMAC256(KEY));
     }
-
+    public static Map<String,Object> parseTokenFromHeader(String authorizationHeader){
+        if (authorizationHeader == null || authorizationHeader.trim().isEmpty()) {
+            throw new IllegalArgumentException("缺少 Authorization 请求头");
+        }
+        String rawToken;
+        if(authorizationHeader.startsWith("Bearer ")){
+            rawToken = authorizationHeader.substring(7);
+        }
+        else{
+            rawToken = authorizationHeader;
+        }
+        return parseToken(rawToken);
+    }
     public static Map<String,Object> parseToken(String token){
         JWTVerifier verifier = JWT.require(Algorithm.HMAC256(KEY)).build();
         DecodedJWT jwt = verifier.verify(token);

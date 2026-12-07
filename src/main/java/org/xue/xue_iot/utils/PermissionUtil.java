@@ -7,19 +7,29 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.xue.xue_iot.Exception.BusinessException;
 import org.xue.xue_iot.Mapper.ArticleMapper;
+import org.xue.xue_iot.Mapper.CategoryMapper;
+import org.xue.xue_iot.Mapper.CommentMapper;
 import org.xue.xue_iot.pojo.ErrorCode;
 
-import java.awt.*;
 import java.util.Map;
 
 @Component
 public class PermissionUtil {
     private static ArticleMapper articleMapper;
+    private static CommentMapper commentMapper;
+    private static CategoryMapper categoryMapper;
+    @Autowired
+    public void setCategoryMapper(CategoryMapper categoryMapper) {
+        PermissionUtil.categoryMapper = categoryMapper;
+    }
     @Autowired
     public void setArticleMapper(ArticleMapper articleMapper) {
         PermissionUtil.articleMapper = articleMapper;
     }
-
+    @Autowired
+    public void setCommentMapper(CommentMapper commentMapper) {
+        PermissionUtil.commentMapper = commentMapper;
+    }
     private static HttpServletRequest getRequest(){
         ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.currentRequestAttributes();
         return attrs.getRequest();
@@ -31,7 +41,7 @@ public class PermissionUtil {
         }
         Map<String, Object> claims;
         try {
-            claims = JWTutil.parseToken(token);
+            claims = JWTutil.parseTokenFromHeader(token);
         } catch (Exception e) {
             throw new BusinessException(ErrorCode.UNAUTHORIZED, "Token 已过期或解析失败");
         }
@@ -41,7 +51,7 @@ public class PermissionUtil {
         }
         return username.toString();
     }
-    public static boolean isAuthor(Long articleId) {
+    public static void isAuthor(Long articleId) {
         String currentUsername = getCurrentUsername();
         String author = articleMapper.selectAuthorById(articleId);
         if (author == null) {
@@ -50,6 +60,37 @@ public class PermissionUtil {
         if (!author.equals(currentUsername)) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "仅作者本人可执行此操作");
         }
-        return true;
+    }
+    /*public static void isCommentOwner(Long commentId) {
+        String currentName = getCurrentUsername();
+        String owner = commentMapper.selectOwnerById(commentId);
+        if (owner == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "评论不存在");
+        }
+        if (!owner.equals(currentName)) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "仅评论者本人可执行此操作");
+        }
+    }*/
+    public static void isCategoryOwner(Long categoryId) {
+        String currentName = getCurrentUsername();
+        String owner = categoryMapper.selectOwnerById(categoryId);
+        if (owner == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "分类不存在");
+        }
+        if (!owner.equals(currentName)) {
+            throw new BusinessException(ErrorCode.FORBIDDEN, "仅创建者本人可执行此操作");
+        }
+    }
+    public static void isAuthorOrCommentOwner(Long articleId, Long commentId) {
+        String currentUsername = getCurrentUsername();
+        String articleAuthor = articleMapper.selectAuthorById(articleId);
+        String commentOwner = commentMapper.selectOwnerById(commentId);
+        if (commentOwner == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "评论不存在");
+        }
+        if (currentUsername.equals(commentOwner) || currentUsername.equals(articleAuthor)) {
+            return;
+        }
+        throw new BusinessException(ErrorCode.FORBIDDEN, "仅评论作者本人或文章作者可删除");
     }
 }
