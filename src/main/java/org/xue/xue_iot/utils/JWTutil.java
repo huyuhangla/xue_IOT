@@ -10,7 +10,16 @@ import java.util.Map;
 
 public class JWTutil {
 
-    private static final String KEY = "xue123";
+    private static final String KEY = requireSecret();
+
+    private static String requireSecret() {
+        String secret = System.getenv("JWT_SECRET");
+        if (secret == null || secret.trim().isEmpty()) {
+            throw new IllegalStateException("环境变量 JWT_SECRET 未配置，无法初始化 JWT 签名密钥");
+        }
+        return secret;
+    }
+
     public static String getToken(Map<String,Object> claims){
         /*System.out.println(JWT.create()
                 .withClaim("user", claims)
