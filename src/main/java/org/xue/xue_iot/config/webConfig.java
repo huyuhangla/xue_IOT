@@ -12,6 +12,6 @@ public class webConfig implements WebMvcConfigurer {
     private Logininterceptor logininterceptor;
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(logininterceptor).excludePathPatterns("/api/v1/user/login","/api/v1/user/register");
+        registry.addInterceptor(logininterceptor).excludePathPatterns("/api/v1/user/login","/api/v1/user/register","/api/v1/health");
     }
 }
