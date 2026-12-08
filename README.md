@@ -6,7 +6,7 @@
 
 | 组件 | 版本 | 说明 |
 |------|------|------|
-| Java | 25 | 运行时（满足 JDK 21+ 要求） |
+| Java | 25 | 运行时 |
 | Spring Boot | 4.1.2 | Web 框架 |
 | MyBatis (mybatis-spring-boot-starter) | 5.11.2 | ORM，注解 + 动态 SQL |
 | MySQL | 8.0+ | 主数据库，HikariCP 连接池（Boot 默认） |
@@ -53,12 +53,12 @@ database/
 
 ## 环境要求
 
-- JDK 21+
+- JDK 25+
 - MySQL 8.0+
 - Maven 3.9+
 
 ## 启动步骤
-
+> 以下命令请在**项目根目录**下执行（应用从工作目录加载 `.env`）
 ```bash
 # 1. 克隆仓库
 git clone https://github.com/huyuhangla/xue_IOT.git
@@ -84,8 +84,9 @@ cp .env.example .env    # 编辑 .env 填入真实的 DB_URL / DB_USERNAME / DB_
 | `DB_USERNAME` | 数据库用户名 | `root` |
 | `DB_PASSWORD` | 数据库密码 | - |
 | `JWT_SECRET` | JWT 签名密钥（HS256，长度 ≥ 32 字节） | - |
-
-
+# 编辑 .env，至少填写 DB_USERNAME / DB_PASSWORD / JWT_SECRET（≥32 字节随机串）
+# 验证启动成功
+curl http://localhost:8080/iot/api/v1/health   # 预期返回 code=0、状态 UP
 ## API 文档
 
 - **Swagger UI（推荐，可交互调试）**：`http://localhost:8080/iot/swagger-ui.html`
