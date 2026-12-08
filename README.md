@@ -48,7 +48,7 @@ src/main/resources/
 └── mapper/          # MyBatis XML 映射
 database/
 ├── schema.sql       # 建表脚本（含索引、外键约束）
-└── ER.puml          # ER 图源文件（PlantUML）
+└── ER.md            # ER 图（Mermaid，IDEA 预览或 GitHub 直接渲染）
 ```
 
 ## 环境要求
@@ -107,7 +107,7 @@ cp .env.example .env    # 编辑 .env 填入真实的 DB_URL / DB_USERNAME / DB_
 ## 数据库设计
 
 - 建表脚本：[database/schema.sql](database/schema.sql)（含索引与外键约束）
-- ER 图源文件：[](database/ER.puml)（PlantUML，可用 IDEA PlantUML 插件或 [plantuml.com](https://www.plantuml.com/plantuml) 渲染）
+- ER 图：[database/ER.md](database/ER.md)（Mermaid erDiagram，可用 IDEA Markdown 预览或 [mermaid.live](https://mermaid.live) 渲染）
 
 共 7 张表：`user`、`article`、`category`、`tag`、`comment`、`article_tag`、`article_category`。
 文章与分类、文章与标签均为多对多关系，通过中间关联表维护；删除均依赖外键级联（ON DELETE CASCADE）保证一致性。
