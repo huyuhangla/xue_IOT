@@ -1,9 +1,6 @@
 package org.xue.xue_iot.Mapper;
 
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 import org.xue.xue_iot.pojo.Category;
 
 import java.util.List;
@@ -28,4 +25,6 @@ public interface CategoryMapper {
     public String selectOwnerById(Long id);
     @Select("select count(ac.article_id) as count from article_category ac where ac.category_id = #{id} ")
     public int getCount(Long id);
+    @Delete("DELETE FROM category WHERE id = #{id}")
+    public void deleteCategory(Long id);
 }
