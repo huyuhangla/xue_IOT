@@ -115,7 +115,7 @@ public class ArticleServiceImpl implements ArticleService {
         if( page>pages || page < 1){
             throw new BusinessException(ErrorCode.PARAM_INVALID, "页码超出范围,一共有"+pages+"页");
         }
-        if(size < 0 || size > 100){
+        if(size <= 0 || size > 100){
             throw new BusinessException(ErrorCode.PARAM_INVALID, "每页条数超出范围");
         }
         if(!sort.equals("ASC") && !sort.equals("DESC")){
