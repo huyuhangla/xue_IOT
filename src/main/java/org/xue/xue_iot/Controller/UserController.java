@@ -1,12 +1,12 @@
 package org.xue.xue_iot.Controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.xue.xue_iot.Exception.BusinessException;
 import org.xue.xue_iot.Service.UserService;
 import org.xue.xue_iot.pojo.ErrorCode;
@@ -21,15 +21,18 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/user")
+@Tag(name = "用户管理", description = "注册、登录、查询用户信息")
 public class UserController {
     @Autowired
     private UserService userService;
     @GetMapping("/findByUsername")
-    public User findByUsername(String username) {
+    @Operation(summary = "根据用户名查询用户")
+    public User findByUsername(@Parameter(description = "用户名") String username) {
         return userService.findByUsername(username);
     }
     @PostMapping("/register")
-    public Result register(@Valid UserRegisterRequest userRegisterRequest) {
+    @Operation(summary = "用户注册",description = "字段：用户名（唯一）、密码（需≥6位）、邮箱")
+    public Result register(@Valid @RequestBody UserRegisterRequest userRegisterRequest) {
      /*字段：用户名（唯一）、密码（需加密）、邮箱
      要求：用户名不能为空且唯一，密码长度 ≥ 6 位*/
         User u = findByUsername(userRegisterRequest.getUsername());
@@ -43,7 +46,9 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public Result login(String username, String password) {
+    @Operation(summary = "用户登录", description = "返回 JWT token，后续请求需在 Authorization 头中携带")
+    public Result login(@Parameter(description = "用户名") String username,
+                        @Parameter(description = "密码") String password) {
         User u = findByUsername(username);//判断用户是否存在
         if(u != null) {
             //userService.login(username, password);
@@ -59,9 +64,11 @@ public class UserController {
     }
 
     @GetMapping("/getall")
+    @Operation(summary = "获取当前登录用户信息", description = "需要登录，从 token 中解析用户身份")
     public Result getAllInformation(HttpServletRequest request){
         String token = request.getHeader("Authorization");
         User u = findByUsername(JWTutil.parseTokenFromHeader(token).get("username").toString());
+        u.setPassword("*******");
         return Result.success(u);
     }
 }

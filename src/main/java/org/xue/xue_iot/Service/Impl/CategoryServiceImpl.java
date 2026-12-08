@@ -35,6 +35,9 @@ public class CategoryServiceImpl implements CategoryService {
         if(name == null || name.isEmpty()){
             throw new BusinessException(ErrorCode.PARAM_INVALID, "分类名称不能为空");
         }
+        if(categoryMapper.findByName(name) != null){
+            throw new BusinessException(ErrorCode.PARAM_INVALID, "分类已存在");
+        }
         String creatorName = PermissionUtil.getCurrentUsername();
         Category category = new Category();
         category.setCreator(creatorName);
